@@ -137,7 +137,7 @@ YES_NO_ICON = {'yes': u"\u2327", 'Yes': u"\u2327", 'No': u"\u29e0", 'no': u"\u29
 # The order of these fields must match exactly those in the input csv
 # NB: For any insertion/deletion/change of positions of columns, please update this param
 FIELD_NAMES = ['HoVaTen', 'GioiTinh', 'NgaySinh', 'MaSoSV', 'NamThu', 'KhoaNganh',
-               'Lop', 'Truong', 'TenTruongNeuKhac', 'SoNhaDuongSinh', 'QuanHuyenSinh', 'TinhThanhSinh', 'SoNhaDuongTru',
+               'Lop', 'Truong', 'TenTruongNeuKhac', 'SoNhaDuongSinh', 'QuanHuyenSinh', 'TinhThanhSinh', 'OKyTucXa', 'LyDoKhongOKTX', 'SoNhaDuongTru',
                'QuanHuyenTru', 'TinhThanhTru', 'DienThoai', 'Email', 'HoTenCha', 'TuoiCha',
                'NgheNghiepCha', 'HoTenMe', 'TuoiMe', 'NgheNghiepMe', 'NguoiThan1', 'NguoiThan2',                          #25 fields
                'NguoiThan3', 'NguoiThan4', 'NguoiThan5', 'NguoiThan6', 'NguoiThan7', 'NguoiThan8',
@@ -146,19 +146,20 @@ FIELD_NAMES = ['HoVaTen', 'GioiTinh', 'NgaySinh', 'MaSoSV', 'NamThu', 'KhoaNganh
                'ThanhTichKhac1', 'ThanhTichKhac2', 'ThanhTichKhac3', 'ThanhTichKhac4', 'ThanhTichKhac5', 'THPT',          #47 fields
                'NhanHBDHChua', 'KiN-5', 'KiN-4', 'KiN-3', 'KiN-2', 'KiN-1',
                'CoHoTroKhac', 'HoTro1', 'HoTro2', 'HoTro3', 'HoTro4', 'HoTro5', 'TienHocBongDaNhan',
-               'LamThem', 'HoatDongKhac', 'NhaO', 'DiLai', 'TienAn','VuiChoi',                                            #66 fields
+               'LamThem', 'LyDoKhongLamThem', 'HoatDongKhac', 'NhaO', 'DiLai', 'TienAn','VuiChoi',                                            #66 fields
                'TienHoc', 'TienHocThem',  'HocThemGi', 'TienHocTuDau', 'ThuNhapBinhQuan', 'ThuNhapGiaDinh', 'ThuNhapHocBong',
                'ThuNhapTienVay', 'ThuNhapLamThem', 'ThuNhapKhac', 'KhoKhanCuocSong', 'DongTienHocKhong',
                'DongTienHocBaoNhieu',
                'DongTienNhaKhong', 'DongTienNhaBaoNhieu', 'HocThemKhong', 'HocThemBaoNhieu', 'DongTienKhac',              #84 fields
                'MongMuonNhanGiTuDH', 'KhoKhanLamHoSo', 'DeDatNhanNhu',
                'HinhThucThu', 'KhungVietThu', 'KhungScanThu', 'BangDiemScan', 'ChungNhanKhoKhanScan', 'GiayToKhacScan',
-               'GiayToKhacList', 'AnhCaNhan']                                                                             #95 fields
+               'GiayToKhacList', 'AnhCaNhan', 'XacNhan']                                                                  #99 fields (2026: +OKyTucXa, +LyDoKhongOKTX, +LyDoKhongLamThem, +XacNhan)
 
 FIELD_NAMES_FULL = {'HoVaTen': 'Họ và tên', 'GioiTinh': 'Giới tính', 'NgaySinh': 'Ngày sinh',
                     'MaSoSV': 'Mã số sinh viên', 'NamThu': 'Sinh viên năm thứ', 'KhoaNganh': 'Khoa/Ngành',
                     'Lop': 'Lớp', 'Truong': 'Trường', 'TenTruongNeuKhac': 'Trường (nếu khác)', 'DiaChiSinh': 'Địa chỉ hiện tại',
-                    'DiaChiTru': 'Địa chỉ thường trú', 'DienThoai': 'Điện thoại', 'Email': 'Email',
+                    'DiaChiTru': 'Địa chỉ thường trú',
+                    'OKyTucXa': 'Ở kí túc xá', 'LyDoKhongOKTX': 'Lí do không ở KTX', 'DienThoai': 'Điện thoại', 'Email': 'Email',
                     'NhaO': 'Nhà ở', 'DiLai': 'Đi lại', 'TienAn': 'Tiền ăn', 'TienHoc': 'Tiền học chính khoá/kỳ',
                     'TienHocThem': 'Tiền học thêm/kỳ', 'VuiChoi': 'Vui chơi, giải trí', 'CacKhoanKhac': 'Các khoản khác',
                     'ThuNhapGiaDinh': 'Thu nhập gia đình', 'ThuNhapHocBong': 'Học bổng',

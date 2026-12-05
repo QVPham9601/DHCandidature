@@ -151,8 +151,18 @@ def get_attach_file(merger, filename, doc_index, candidate_idx, tmp_path):
     success = True
     try:
         with open(os.path.join(tmp_path, "{}_{}.pdf".format(filename, doc_index)), 'rb') as fi:
-            pdf = PdfFileReader(fi)
-            if not pdf.isEncrypted:
+            # strict=False tolerates small structural defects (e.g. duplicated /Info entries)
+            pdf = PdfFileReader(fi, strict=False)
+            # Many "protected" PDFs only restrict editing and open with an empty password
+            readable = not pdf.isEncrypted
+            if not readable:
+                try:
+                    readable = bool(pdf.decrypt(""))
+                    if readable:
+                        logger.info("Đã mở khoá file đính kèm (mật khẩu rỗng) ở hồ sơ thứ " + str(candidate_idx))
+                except Exception as e:
+                    logger.error(e)
+            if readable:
                 merger.append(pdf)
             else:
                 logger.error(
@@ -338,19 +348,19 @@ def merge_pdf(tmp_path, basename, has_attachment, candidate_idx, final_path):
     # Some pdf may be encrypted, in this case automatic merge cannot be performed.
     # Thư xin học bổng (scan)
     if has_attachment['ThuXinHocBongScan'] == 1:
-        success = get_attach_file(merger, basename, 2, candidate_idx, tmp_path)
+        success = get_attach_file(merger, basename, 2, candidate_idx, tmp_path) and success
 
     # Bảng điểm
     if has_attachment['BangDiemScan'] == 1:
-        success = get_attach_file(merger, basename, 3, candidate_idx, tmp_path)
+        success = get_attach_file(merger, basename, 3, candidate_idx, tmp_path) and success
 
     # Chứng nhận hoàn cảnh khó khăn/Sổ hộ nghèo
     if has_attachment['ChungNhanKhoKhanScan'] == 1:
-        success = get_attach_file(merger, basename, 4, candidate_idx, tmp_path)
+        success = get_attach_file(merger, basename, 4, candidate_idx, tmp_path) and success
 
     # Giấy tờ khác
     if has_attachment['GiayToKhacScan'] == 1:
-        success = get_attach_file(merger, basename, 5, candidate_idx, tmp_path)
+        success = get_attach_file(merger, basename, 5, candidate_idx, tmp_path) and success
 	
 	#The next 3 lines are to merge "interview doc" with the whole file
 	
@@ -404,7 +414,7 @@ def step1_basic_info(story, candidate, semester, heading_csv, TMP_PATH, photo_pa
     table.setStyle(table_style)
     story.append(table)
 
-    local_needed_fields = ['Lop', 'Truong', 'TenTruongNeuKhac', 'DiaChiSinh', 'DiaChiTru', 'DienThoai', 'Email']
+    local_needed_fields = ['Lop', 'Truong', 'TenTruongNeuKhac', 'DiaChiSinh', 'OKyTucXa', 'LyDoKhongOKTX', 'DiaChiTru', 'DienThoai', 'Email']
     table_data = [[(FIELD_NAMES_FULL[key] + ':'),
                    Paragraph(get_field(candidate, key), DOC_STYLES['Italic Body Style'])] for key in
                   local_needed_fields]
@@ -533,6 +543,8 @@ def step1_basic_info(story, candidate, semester, heading_csv, TMP_PATH, photo_pa
     table_data = [['',Paragraph('--------------------------------------------------------', DOC_STYLES['Body Style'])],
                   [u'Các việc làm thêm:', [Paragraph(element, DOC_STYLES['Table Cell Style']) for element in
                                           get_field(candidate, 'LamThem').split("\n")]],
+                  [u'Lí do không làm thêm:', [Paragraph(element, DOC_STYLES['Table Cell Style']) for element in
+                                          get_field(candidate, 'LyDoKhongLamThem').split("\n")]],
                   ['',Paragraph('--------------------------------------------------------', DOC_STYLES['Body Style'])],
                   [u'Những hoạt động khác:', [Paragraph(element, DOC_STYLES['Table Cell Style']) for element in
                                              get_field(candidate, 'HoatDongKhac').split("\n")]]]

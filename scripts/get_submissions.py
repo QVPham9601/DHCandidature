@@ -178,7 +178,7 @@ if __name__ == '__main__':
         else:
             logger.info(f"Downloading the list of candidates...")
             candidates = get_submissions_from_api(form_id)
-            with open(f"{args.form}.json", "a", encoding='utf-8') as output:
+            with open(f"{args.form}.json", "w", encoding='utf-8') as output:
                 json.dump(candidates, output)
                 logger.info(f"Saving remote data to {args.form}.json")
         run_parallel(candidates, os.path.join(OUTPUT_FOLDER, args.form), args.semester)

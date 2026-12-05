@@ -1,5 +1,6 @@
 import os
 import shutil
+import time
 
 import requests
 
@@ -35,7 +36,18 @@ def download_file(url, filename):
             url:        the URL link
             filename:       The filename to be saved.
     '''
-    r = requests.get(url)
+    # The server sometimes returns an error or an empty body: retry a few times
+    content = b""
+    for attempt in range(1, 4):
+        try:
+            r = requests.get(url, timeout=60)
+            if r.ok and r.content:
+                content = r.content
+                break
+            logger.warning("Download attempt %d failed (HTTP %s, %d bytes): %s" % (attempt, r.status_code, len(r.content), filename))
+        except requests.RequestException as e:
+            logger.warning("Download attempt %d failed (%s): %s" % (attempt, e, filename))
+        time.sleep(2 * attempt)
     with open(filename, "wb") as fo:
-        fo.write(r.content)
+        fo.write(content)
     return filename
