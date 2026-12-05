@@ -6,14 +6,20 @@ import traceback
 
 import reportlab.rl_config
 from reportlab.pdfbase import pdfmetrics
-from reportlab.platypus import Paragraph, Spacer, Table, PageBreak
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import Paragraph, Spacer, Table, PageBreak, Frame, PageTemplate
 from reportlab.platypus.flowables import Image as Flowable_Image
+from reportlab.lib import utils
+from reportlab.lib.units import mm
 
 from constants import *
 from utils.common import download_file, remove_if_exist
 from utils.logger import get_logger
 from utils.pdf_bootstrap import createStyles, newLine, make_tabs, money_processing, get_doc_template
 from utils.unicode_utils import to_ascii
+from functools import *
+import imageio.v3 as iio
+from pdf2image import convert_from_path
 
 logger = get_logger(__name__)
 
@@ -29,8 +35,8 @@ pdfmetrics.registerFont(TTFont('UVNZ', os.path.join(FONTS_DIR, "cambriaz.ttf")))
 pdfmetrics.registerFontFamily('Cambria', normal='UVN', bold='UVNB', italic='UVNI', boldItalic='UVNZ')
 
 from PIL import Image as PIL_Image  # Import PIL to read image files
-from PyPDF2.utils import PdfReadError
 from PyPDF2 import PdfFileMerger, PdfFileReader  # Import pypdf2 to merge pdf file
+from PyPDF2.errors import PdfReadError
 import os
 
 ############### ----------END OF IMPORT---------- ###############
@@ -164,6 +170,72 @@ def get_attach_file(merger, filename, doc_index, candidate_idx, tmp_path):
     return success
 
 
+styles = getSampleStyleSheet()
+styleN = styles['Normal']
+styleH = styles['Heading1']
+
+def headerAndFooter(canvas, doc, candidate):
+    """
+    Add Họ và Tên
+    """
+    canvas.setFont('UVNZ',11)
+    name = get_field(candidate, 'HoVaTen')
+    text = "Họ và Tên: %s" % name
+    canvas.drawRightString((205-int(2*len(name)/3))*mm, 280*mm, text)
+    canvas.drawRightString((205-int(2*len(name)/3))*mm, 10*mm, text)
+    
+def getImage(candidate, filename, photo_path):
+    candidate_photo = ""
+    getNewFile = False
+    
+    destination_jpg_path = os.path.join(photo_path, filename + '_photo.jpg')
+    destination_pdf_path = os.path.join(photo_path, filename + '_photo.pdf')
+    
+    if get_field(candidate, 'AnhCaNhan') != "yes" and get_field(candidate, 'AnhCaNhan') != "no" and get_field(candidate, 'AnhCaNhan') != "":
+        try:
+            # print(get_field(candidate, 'AnhCaNhan'))
+            # download_file(get_field(candidate, 'ChungNhanKhoKhanScan'), filename + '_4.pdf')
+            
+            download_file(get_field(candidate, 'AnhCaNhan'), destination_jpg_path)         
+
+            img = utils.ImageReader(destination_jpg_path)
+            iw, ih = img.getSize()
+            aspect = ih / float(iw)
+            imw = 75
+            imh = imw * aspect
+            candidate_photo = Flowable_Image(destination_jpg_path, imw, imh)
+            candidate_photo.hAlign = 'CENTER'
+        except IOError as e:
+            logger.error(e)
+            logger.error("Invalid image. Discard candidate photo {}".format(filename))
+            candidate_photo = ""
+            getNewFile = True
+    
+        if getNewFile:
+            try:
+                download_file(get_field(candidate, 'AnhCaNhan'), destination_pdf_path)
+                images = convert_from_path(destination_pdf_path)
+                images[0].save(destination_jpg_path, 'JPEG')
+            except IOError as e:
+                logger.error(e)
+                logger.error("Still invalid image. Discard candidate photo {}".format(filename))
+                candidate_photo = ""
+            
+        try:
+            img = utils.ImageReader(destination_jpg_path)
+            iw, ih = img.getSize()
+            aspect = ih / float(iw)
+            imw = 75
+            imh = imw * aspect
+            candidate_photo = Flowable_Image(destination_jpg_path, imw, imh)
+            candidate_photo.hAlign = 'CENTER'
+        except IOError as e:
+            logger.error(e)
+            logger.error("Always invalid image. Discard candidate photo {}".format(filename))
+            candidate_photo = ""
+            
+    return candidate_photo
+
 ############### ----------END OF LOCAL FUNCTIONS---------- ###############
 
 ############### ----------CORE FUNCTION---------- ###############
@@ -181,11 +253,13 @@ def buildPdf(target, candidate_idx, candidate, heading_csv, semester):
     '''
     # set path for temporary files
     tmp_path = os.path.join(target, 'tmp')
+    # set path for AnhCaNhan
+    photo_path = os.path.join(target, 'photos')
     #interview_dir_path = os.path.join(target, 'INTERVIEW')
     school = get_field(candidate, 'Truong')
-    if school == '-':
-        candidate[INDEX_OF_KEY['Truong']] = "Unknown"
-        school = "Unknown"
+    if school == 'Vui lòng chọn trường':
+        candidate[INDEX_OF_KEY['Truong']] = "Vui lòng chọn trường"
+        school = "Vui lòng chọn trường"
     interview_dir_path = os.path.join(target,SCHOOL_CODE_ALL[school], 'INTERVIEW')
     basename = get_pdf_basename(candidate, candidate_idx)
     filename2 = get_pdf_basename(candidate, 0)
@@ -196,7 +270,7 @@ def buildPdf(target, candidate_idx, candidate, heading_csv, semester):
     main_story = []
 
     # Sơ yếu lí lịch
-    main_story = step1_basic_info(main_story, candidate, semester, heading_csv, tmp_path)
+    main_story = step1_basic_info(main_story, candidate, semester, heading_csv, tmp_path, photo_path)
 
     # Phiếu điều tra
     main_story = step2_background(main_story, candidate, heading_csv)
@@ -205,7 +279,7 @@ def buildPdf(target, candidate_idx, candidate, heading_csv, semester):
     main_story = step3_motivation_letter(main_story, candidate)
 
     # create temporary file
-    main_document.build(main_story)
+    main_document.build(main_story, onLaterPages=partial(headerAndFooter, candidate = candidate))
 
     # Download attachments
     has_attachment = step4_attachment(candidate, os.path.join(tmp_path, basename))
@@ -229,6 +303,12 @@ def buildPdf(target, candidate_idx, candidate, heading_csv, semester):
         interview_document = get_doc_template(
             os.path.join(interview_dir_path, basename + '_6.pdf'), basename)
         interview_document.build(interview_story)
+        '''
+        interview_pdf_path = os.path.join(interview_dir_path, basename + '_6.pdf')
+        docx_path = os.path.join(interview_dir_path, basename + '_6.docx')
+        cv = Converter(interview_pdf_path)
+        cv.convert(docx_path)
+        '''
     # Get pdf merger containing the documents created above
     if get_field(candidate, 'KhungVietThu') == "" and has_attachment['ThuXinHocBongScan'] == 0:
         final_path = os.path.join(target, SCHOOL_CODE_ALL[school], 'DISQUALIFIED', basename + '.pdf')
@@ -242,7 +322,7 @@ def buildPdf(target, candidate_idx, candidate, heading_csv, semester):
         for file_idx in range(1, 7):
             remove_if_exist(os.path.join(tmp_path, "{}_{}.pdf".format(basename, file_idx)))
 
-    remove_if_exist(os.path.join(tmp_path, filename2 + '_photo'))
+    #remove_if_exist(os.path.join(tmp_path, filename2 + '_photo'))
     return basename
 
 
@@ -293,7 +373,7 @@ def merge_pdf(tmp_path, basename, has_attachment, candidate_idx, final_path):
 
 ############### ----------PARTIAL FUNCTIONS---------- ###############
 
-def step1_basic_info(story, candidate, semester, heading_csv, TMP_PATH):
+def step1_basic_info(story, candidate, semester, heading_csv, TMP_PATH, photo_path):
     '''
         This function creates "Sơ yếu lí lịch"
     '''
@@ -304,25 +384,10 @@ def step1_basic_info(story, candidate, semester, heading_csv, TMP_PATH):
     story.append(Table([[logo_img, logo_text]]))
 
     # add AnhCaNhan
-    candidate_photo = ""
-    # if get_field(candidate, 'AnhCaNhan') != "yes" and get_field(candidate, 'AnhCaNhan') != "no" and get_field(candidate, 'AnhCaNhan') != "":
-    #     try:
-    #         # print(get_field(candidate, 'AnhCaNhan'))
-    #         # download_file(get_field(candidate, 'ChungNhanKhoKhanScan'), filename + '_4.pdf')
-    #         download_file(get_field(candidate, 'AnhCaNhan'), os.path.join(TMP_PATH, filename + '_photo.jpg'))
-    #         # im = Flowable_Image.open(os.path.join(TMP_PATH, filename + '_photo'))
-    #         imw = 75
-    #         imh = 100
-    #         candidate_photo = Flowable_Image(os.path.join(TMP_PATH, filename + '_photo.jpg'), imw, imh)
-    #         candidate_photo.hAlign = 'CENTER'
-    #     except IOError as e:
-    #         logger.error(e)
-    #         logger.error("Invalid image. Discard candidate photo {}".format(filename))
-    #         candidate_photo = ""
-
-            
-
-    # story.drawImage(filename, inch, height - 2 * inch)
+    
+    candidate_photo =''
+    #candidate_photo = getImage(candidate, filename, photo_path)
+    
 
     # Title
     story.append(Paragraph(u'SƠ YẾU LÍ LỊCH', DOC_STYLES['Title Style']))

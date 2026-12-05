@@ -3,13 +3,104 @@
 
 import csv
 import sys
+import os 
 
-from constants import *
 from utils.unicode_utils import titlestyle
 
 SCHOOL_YEAR = {
-    'Năm thứ nhất': '1', 'Năm thứ hai': '2', 'Năm thứ ba': '3','Năm thứ tư': '4', 'Năm thứ 5': '5', 'Học sinh THPT': 'THPT' , 'Khác': '6'
+    'Năm thứ nhất': '1', 'Năm thứ 2': '2', 'Năm thứ 3': '3','Năm thứ 4': '4', 'Năm thứ 5': '5', 'Học sinh THPT': 'THPT' , 'Khác': '6'
 }
+SCHOOL_CODE_LIST = [
+    'BKHN', 'TNHN', 'XD', 'GTVT1', 'CNHN',
+    'VINH', 'BKDN', 'KTDN', 'SPDN',
+    'NNDN', 'BKHCM', 'TNHCM', 'KTLHCM',
+    'GTVT2', 'DALAT', 'CTHO', 'NNHN', 'SPKTHCM', 'KHAC', 'UNK', 'YHN', 'THPT_VINH'
+]
+
+SCHOOL_CODE_ALL = {
+    'Trường Đại học Bách khoa Hà Nội': 'BKHN',
+    'Trường Đại học Khoa học tự nhiên, ĐHQG Hà Nội': 'TNHN',
+    'Trường Đại học Xây dựng': 'XD',
+    'Trường Đại học Y Hà Nội': 'YHN',
+    'Trường Đại học Giao thông vận tải cơ sở I (tại Hà Nội)': 'GTVT1',
+    'Trường Đại học Công nghệ, ĐHQG Hà Nội': 'CNHN',
+    'Trường Đại học Vinh': 'VINH',
+    'Trường Đại học Bách khoa, ĐH Đà Nẵng': 'BKDN',
+    'Trường Đại học Kinh tế, ĐH Đà Nẵng': 'KTDN',
+    'Trường Đại học Sư phạm, ĐH Đà Nẵng': 'SPDN',
+    'Trường Đại học Ngoại ngữ, ĐH Đà Nẵng': 'NNDN',
+    'Trường Đại học Bách khoa, ĐHQG TP Hồ Chí Minh': 'BKHCM',
+    'Trường Đại học Khoa học tự nhiên, ĐHQG TP Hồ Chí Minh': 'TNHCM',
+    'Trường Đại học Kinh tế Luật, ĐHQG TP Hồ Chí Minh': 'KTLHCM',
+    'Trường Đại học Giao thông vận tải cơ sở II (tại TP Hồ Chí Minh)': 'GTVT2',
+    'Trường Đại học Đà Lạt': 'DALAT',
+    'Trường Đại học Cần Thơ': 'CTHO',
+    'Trường Đại Học Ngoại Ngữ, ĐHQG Hà Nội': 'NNHN',
+    'Trường Đại học Sư phạm Kỹ thuật TP Hồ Chí Minh': 'SPKTHCM',
+    'Trường khác (ghi rõ dưới đây)': 'KHAC',
+    'Vui lòng chọn trường': 'UNK',
+	'Trường THPT Chuyên - Đại học Vinh' : 'THPT_VINH',
+}
+
+SCHOOL_CODE = {
+    'sg': {
+        'Trường Đại Học Ngoại Ngữ, ĐHQG Hà Nội': 'NNHN',
+        'Trường Đại học Kinh tế Luật, ĐHQG TP Hồ Chí Minh': 'KTLHCM',
+        'Trường Đại học Công nghệ, ĐHQG Hà Nội': 'CNHN',
+        'Trường khác (ghi rõ dưới đây)': 'KHAC',
+        'Vui lòng chọn trường': 'UNK'
+    },
+    'fr': {
+		'Trường Đại Học Ngoại Ngữ, ĐHQG Hà Nội': 'NNHN',
+		'Trường Đại học Công nghệ, ĐHQG Hà Nội': 'CNHN',
+        'Trường Đại học Bách khoa Hà Nội': 'BKHN',
+        'Trường Đại học Khoa học tự nhiên, ĐHQG Hà Nội': 'TNHN',
+        'Trường Đại học Y Hà Nội': 'YHN',
+        'Trường Đại học Xây dựng': 'XD',
+        'Trường Đại học Giao thông vận tải cơ sở I (tại Hà Nội)': 'GTVT1',
+        'Trường Đại học Vinh': 'VINH',
+        'Trường Đại học Bách khoa, ĐH Đà Nẵng': 'BKDN',
+        'Trường Đại học Kinh tế, ĐH Đà Nẵng': 'KTDN',
+        'Trường Đại học Sư phạm, ĐH Đà Nẵng': 'SPDN',
+        'Trường Đại học Ngoại ngữ, ĐH Đà Nẵng': 'NNDN',
+        'Trường Đại học Bách khoa, ĐHQG TP Hồ Chí Minh': 'BKHCM',
+        'Trường Đại học Khoa học tự nhiên, ĐHQG TP Hồ Chí Minh': 'TNHCM',
+        'Trường Đại học Kinh tế Luật, ĐHQG TP Hồ Chí Minh': 'KTLHCM',
+        'Trường Đại học Giao thông vận tải cơ sở II (tại TP Hồ Chí Minh)': 'GTVT2',
+        'Trường Đại học Đà Lạt': 'DALAT',
+        'Trường Đại học Sư phạm Kỹ thuật TP Hồ Chí Minh': 'SPKTHCM',
+        'Trường Đại học Cần Thơ': 'CTHO',
+        'Trường khác (ghi rõ dưới đây)': 'KHAC',
+        'Vui lòng chọn trường': 'UNK',
+		'Trường THPT Chuyên - Đại học Vinh' : 'THPT_VINH',
+    }
+}
+
+SCHOOL_NB = {
+    'Trường Đại học Bách khoa Hà Nội': '01',
+    'Trường Đại học Khoa học tự nhiên, ĐHQG Hà Nội': '02',
+    'Trường Đại học Xây dựng': '03',
+    'Trường Đại học Giao thông vận tải cơ sở I (tại Hà Nội)': '04',
+    'Trường Đại học Công nghệ, ĐHQG Hà Nội': '16',
+    'Trường Đại học Vinh': '11',
+    'Trường Đại học Bách khoa, ĐH Đà Nẵng': '05',
+    'Trường Đại học Kinh tế, ĐH Đà Nẵng': '06',
+    'Trường Đại học Sư phạm, ĐH Đà Nẵng': '07',
+    'Trường Đại học Ngoại ngữ, ĐH Đà Nẵng': '08',
+    'Trường Đại học Bách khoa, ĐHQG TP Hồ Chí Minh': '09',
+    'Trường Đại học Khoa học tự nhiên, ĐHQG TP Hồ Chí Minh': '10',
+    'Trường Đại học Kinh tế Luật, ĐHQG TP Hồ Chí Minh': '15',
+    'Trường Đại học Giao thông vận tải cơ sở II (tại TP Hồ Chí Minh)': '14',
+    'Trường Đại học Đà Lạt': '12',
+    'Trường Đại học Cần Thơ': '17',
+    'Trường Đại học Sư phạm Kỹ thuật TP Hồ Chí Minh': '18',
+    'Trường Đại Học Ngoại Ngữ, ĐHQG Hà Nội': '19',
+    'Trường khác (ghi rõ dưới đây)': '20',
+    'Trường Đại học Y Hà Nội': '21',
+    'Vui lòng chọn trường': '22',
+	'Trường THPT Chuyên - Đại học Vinh' : '13',
+}
+
 
 
 def city(string1, string2):
@@ -33,19 +124,19 @@ def transform_csv_to_list(filename):
 # headers sample
 # "Approval Status","Date","Họ và Tên","Giới tính","Ngày, tháng, năm sinh","Mã số sinh viên","Sinh viên năm thứ","Khoa/Ngành","Lớp","Trường","Số nhà, đường hoặc Thôn, xã","Quận, huyện, thị xã, thành phố (trực thuộc tỉnh)","Tỉnh/thành phố","Số nhà, đường hoặc Thôn, xã","Quận, huyện, thị xã (hoặc thành phố trực thuộc tỉnh)","Tỉnh/thành phố","Điện thoại","Email","Họ và tên bố","Tuổi","Nghề nghiệp","Họ và tên mẹ","Tuổi","Nghề nghiệp","Thành viên 1","Thành viên 2","Thành viên 3","Thành viên 4","Thành viên 5","Thành viên 6","Thành viên 7","Thành viên 8","Thành viên 9","Điểm xét tuyển đại học (ghi rõ từng môn)","Điểm trung bình học kì I năm thứ nhất (nếu có)","Điểm trung bình học kì II năm thứ nhất (nếu có)","Điểm trung bình học kì I năm thứ hai (nếu có)","Tổng điểm thi tốt nghiệp","Thành tích 1","Thành tích 2","Thành tích 3","Thành tích 4","Thành tích 5","Nơi bạn học phổ thông trung học","Bạn đã từng được nhận học bổng Đồng Hành chưa? Nếu có, ở kì nào?-Chưa từng","Bạn đã từng được nhận học bổng Đồng Hành chưa? Nếu có, ở kì nào?-Trước kì 35","Bạn đã từng được nhận học bổng Đồng Hành chưa? Nếu có, ở kì nào?-Kì 35","Bạn đã từng được nhận học bổng Đồng Hành chưa? Nếu có, ở kì nào?-Kì 36","Bạn đã từng được nhận học bổng Đồng Hành chưa? Nếu có, ở kì nào?-Kì 37","Bạn đã từng được nhận học bổng Đồng Hành chưa? Nếu có, ở kì nào?-Kì 38","Trong vòng 2 năm trở lại đây, bạn có được nhận hỗ trợ tài chính nào khác (ngoài học bông Đồng Hành) không ?","Hỗ trợ 1","Hỗ trợ 2","Hỗ trợ 3","Hỗ trợ 4","Hỗ trợ 5","Làm thêm (ghi rõ công việc, địa điểm và thời gian, ví dụ: gia sư tại Thủ Đức, 10 tiếng/tuần)","Các hoạt động tập thể, xã hội khác","a. Nhà ở","b. Đi lại","c. Tiền ăn","d. Tiền học chính khoá","e. Tiền học thêm","f. Vui chơi, giải trí","g. Các khoản khác","2. Thu nhập bình quân hằng tháng của gia đình","Gia đình","Học bổng","Tiền vay ngân hàng","Đi làm thêm","Khác (ghi rõ số tiền và nguồn)","4. Khó khăn lớn nhất khi bạn mới vào đại học:","Đóng tiền học: ","Nếu có, trong bao lâu?","Đóng tiền nhà: ","Nếu có, trong bao lâu?","Học thêm tin học, tiếng Anh: ","Nếu có, trong bao lâu?","Khác:","Bạn mong muốn nhận được gì từ Đồng Hành ngoài việc giúp đỡ tài chính?","Bạn gặp khó khăn gì trong quá trình làm hồ sơ xin học bổng Đồng Hành?","Bạn thấy việc liên lạc với Đồng Hành sau khi nhận học bổng sau khi nhận học bổng có cần thiết không? Nếu có, bằng hình thức nào?-Trao đổi qua thư điện tử","Bạn thấy việc liên lạc với Đồng Hành sau khi nhận học bổng sau khi nhận học bổng có cần thiết không? Nếu có, bằng hình thức nào?-Nhận bản tin Đồng Hành","Bạn thấy việc liên lạc với Đồng Hành sau khi nhận học bổng sau khi nhận học bổng có cần thiết không? Nếu có, bằng hình thức nào?-Thông qua trang web, diễn đàn","Bạn thấy việc liên lạc với Đồng Hành sau khi nhận học bổng sau khi nhận học bổng có cần thiết không? Nếu có, bằng hình thức nào?-Gặp gỡ ở Việt Nam","Bạn có đề đạt, nhắn gửi gì tới quỹ học bổng Đồng Hành?","Bạn chọn hình thức nào?","Khung thư","Hãy tải thư của bạn tại đây","Bảng điểm","Xác nhận hộ nghèo, hoàn cảnh khó khăn","Dành cho các giấy tờ khác","Nêu các giấy chứng nhận, giấy khen khác mà bạn có (trừ những tài liệu đã upload ở trên), cơ quan hoặc người cấp và thời gian kí. Bạn cần mang theo những tài liệu này trong buổi phỏng vấn.","Ảnh thẻ (tỉ lệ tốt nhất là 3x4)","Xác nhận-Tôi xác nhận mọi thông tin trên đây là đúng sự thật.","Quiz Score","Reference ID","IP","Country","Payment Amount","Payment Currency","Payment Completed","Coupon codes","Browser","Referrer","Form Host","Entry ID","Status"
 def simplify(record, semester):
-    new_record = [""] * 12
-    fullname = titlestyle(record[1]).split(" ")
+    new_record = [""] * 11
+    #fullname = titlestyle(record[1]).split(" ")
     new_record[0] = str(semester) + SCHOOL_NB.get(record[8], '21')
-    new_record[1] = " ".join(fullname[:-1])
-    new_record[2] = fullname[-1]
-    new_record[3] = record[2]
-    new_record[4] = record[3]
-    new_record[5] = SCHOOL_YEAR[record[5]] if record[5] in SCHOOL_YEAR else ""
-    new_record[6] = record[7].replace(',', ';')
-    new_record[7] = SCHOOL_CODE_ALL.get(record[8], 'UNK')
-    new_record[8] = city(record[11], record[12])
-    new_record[9] = record[16]
-    new_record[10] = record[17]
+    new_record[1] = record[1]
+    #new_record[2] = fullname[-1]
+    new_record[2] = record[2]
+    new_record[3] = record[3]
+    new_record[4] = SCHOOL_YEAR[record[5]] if record[5] in SCHOOL_YEAR else ""
+    new_record[5] = record[7].replace(',', ';')
+    new_record[6] = SCHOOL_CODE_ALL.get(record[8], 'UNK')
+    new_record[7] = city(record[11], record[12])
+    new_record[8] = record[16]
+    new_record[9] = record[17]
     # last column is for result
     return new_record
 

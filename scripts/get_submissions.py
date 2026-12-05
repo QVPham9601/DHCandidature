@@ -8,7 +8,8 @@ import time
 import traceback
 
 import requests
-import simplejson as json
+import json
+import ast
 
 import make_pdf
 from constants import *
@@ -68,31 +69,51 @@ def run(candidates, target, semester):
 def get_submissions_from_api(form_id):
     PAGE_SIZE = 100
     candidates = []
-    url = URL_SUBMISSION_FORMAT.format(form_id)
     count = get_submission_count(form_id)
-    data = {
-        'apiKey': API_KEY,
-        'pageSize': PAGE_SIZE,
-        'sort': "DSC"  # sort oldest to newest
-    }
     num_page = int(count / PAGE_SIZE + 1)
-    for i in range(num_page):
-        data['pageNr'] = i
-        response = requests.post(url, data=data)
+    print(num_page)
+    for i in range(1,num_page+1):
+        url = URL_SUBMISSION_FORMAT.format(form_id, JWT_TOKEN, str(i))
+        response = requests.get(url)
         res_dict = json.loads(response.content.decode('utf-8'))
-        for candidate in res_dict['submissions']:
+        for candidate in res_dict['data']:
             candidate_string_list = []
-            for field in candidate['fields']:
-                candidate_string_list += [field['fieldvalue']]
+            content = candidate['content']
+            fields = content['fields']
+            #print (type(fields))
+            for field in fields['field']:
+                #print(field)
+                if (isinstance(field['fieldvalue'],str)):    
+                    candidate_string_list += [field['fieldvalue']]
+                else:
+                    candidate_string_list += [""]
+
             candidates += [candidate_string_list]
+    # data = {
+    #     'pageSize': PAGE_SIZE,
+    #     'sort': "DSC"  # sort oldest to newest
+    # }
+    # for i in range(num_page):
+    #     data['pageNr'] = i
+    #     response = requests.get(url)
+    #     res_dict = json.loads(response.content.decode('utf-8'))
+        
+    #     #print(res_dict)
+        
+    #     for candidate in res_dict['data']:
+    #         candidate_string_list = []
+    #         for field in candidate['content']['fields']:
+    #             candidate_string_list += [field['fieldvalue']]
+    #         candidates += [candidate_string_list]
     return candidates
 
 
 def get_submission_count(form_id):
-    url = URL_SUBMISSION_COUNT_FORMAT.format(form_id, API_KEY)
+    url = URL_SUBMISSION_COUNT_FORMAT.format(form_id, JWT_TOKEN)
     response = requests.get(url)
     res_obj = json.loads(response.content)
-    submission_count = int(res_obj['submissionsCount'])
+    print(res_obj)
+    submission_count = int(res_obj['data']['submissions_count'])
     logger.info(f"Tổng số hồ sơ: {submission_count}")
     return submission_count
 
@@ -104,6 +125,8 @@ def create_output_folders(region):
     os.chdir(os.path.join(OUTPUT_FOLDER, region))
     remove_if_exist("tmp")
     mkdir_p("tmp")
+    remove_if_exist("photos")
+    mkdir_p("photos")
 
     for code in SCHOOL_CODE[region].values():
         mkdir_p(code)
@@ -118,11 +141,11 @@ def create_output_folders(region):
 
 def get_fields(form_id):
     fields = []
-    url = URL_FIELDS_FORMAT.format(form_id)
+    url = URL_FIELDS_FORMAT.format(form_id, JWT_TOKEN)
     data = {
-        'apiKey': API_KEY
+        'jwtToken': JWT_TOKEN
     }
-    response = requests.post(url, data=data)
+    response = requests.get(url)
     fields_response = json.loads(response.content.encode('utf-8'))
     for field in fields_response['fields']:
         fields += [field['fieldTitle']]

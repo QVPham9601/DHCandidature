@@ -2,20 +2,20 @@
 # -*- coding: utf-8 -*-
 
 import os
-
 from reportlab.lib import colors
 from reportlab.platypus import TableStyle
 
-API_KEY = '521350-1405134815-au8cmd567qxfnrb49'
+##Attention: JWT_TOKEN needs to be changed every 24 hours
+JWT_TOKEN = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2FwaS4xMjNmb3JtYnVpbGRlci5jb20vdG9rZW4iLCJpYXQiOjE3OTY0OTkxMTQsImV4cCI6MTc5NjU4NTUxNCwibmJmIjoxNzk2NDk5MTE0LCJqdGkiOiJ5UE5FMDN6c3ZZOW5MT3B0Iiwic3ViIjoiNTIxMzUwIiwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyIsIlNFUlZFUkVOViI6Ind3dyJ9.VTnzoNF87gsbkCxHvIAS7jenHdap9a_rCFMALzmTHQ4'
 FORM_ID = {
     "fr": "1006311",
     "sg": "2266863",
     "tw": "2272966"
 }
 
-URL_SUBMISSION_FORMAT = "https://123contactform.com/api/forms/{}/submissions.json"
-URL_SUBMISSION_COUNT_FORMAT = "https://www.123contactform.com/api/forms/{}/submissions/count.json?apiKey={}"
-URL_FIELDS_FORMAT = "https://www.123formbuilder.com/api/forms/{}/fields.json"
+URL_SUBMISSION_FORMAT = "https://api.123formbuilder.com/v2/forms/{}/submissions?JWT={}&page={}"
+URL_SUBMISSION_COUNT_FORMAT = "https://api.123formbuilder.com/v2/forms/{}?JWT={}"
+URL_FIELDS_FORMAT = "https://api.123formbuilder.com/v2/forms/{}/fields?JWT={}"
 
 CURRENT_FOLDER = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.dirname(CURRENT_FOLDER)
@@ -52,7 +52,7 @@ SCHOOL_CODE_ALL = {
     'Trường Đại Học Ngoại Ngữ, ĐHQG Hà Nội': 'NNHN',
     'Trường Đại học Sư phạm Kỹ thuật TP Hồ Chí Minh': 'SPKTHCM',
     'Trường khác (ghi rõ dưới đây)': 'KHAC',
-    'Unknown': 'UNK',
+    'Vui lòng chọn trường': 'UNK',
 	'Trường THPT Chuyên - Đại học Vinh' : 'THPT_VINH',
 }
 
@@ -62,7 +62,7 @@ SCHOOL_CODE = {
         'Trường Đại học Kinh tế Luật, ĐHQG TP Hồ Chí Minh': 'KTLHCM',
         'Trường Đại học Công nghệ, ĐHQG Hà Nội': 'CNHN',
         'Trường khác (ghi rõ dưới đây)': 'KHAC',
-        'Unknown': 'UNK'
+        'Vui lòng chọn trường': 'UNK'
     },
     'fr': {
 		'Trường Đại Học Ngoại Ngữ, ĐHQG Hà Nội': 'NNHN',
@@ -85,7 +85,7 @@ SCHOOL_CODE = {
         'Trường Đại học Sư phạm Kỹ thuật TP Hồ Chí Minh': 'SPKTHCM',
         'Trường Đại học Cần Thơ': 'CTHO',
         'Trường khác (ghi rõ dưới đây)': 'KHAC',
-        'Unknown': 'UNK',
+        'Vui lòng chọn trường': 'UNK',
 		'Trường THPT Chuyên - Đại học Vinh' : 'THPT_VINH',
     }
 }
@@ -111,7 +111,7 @@ SCHOOL_NB = {
     'Trường Đại Học Ngoại Ngữ, ĐHQG Hà Nội': '19',
     'Trường khác (ghi rõ dưới đây)': '20',
     'Trường Đại học Y Hà Nội': '21',
-    'Unknown': '22',
+    'Vui lòng chọn trường': '22',
 	'Trường THPT Chuyên - Đại học Vinh' : '13',
 }
 
@@ -159,8 +159,8 @@ FIELD_NAMES_FULL = {'HoVaTen': 'Họ và tên', 'GioiTinh': 'Giới tính', 'Nga
                     'MaSoSV': 'Mã số sinh viên', 'NamThu': 'Sinh viên năm thứ', 'KhoaNganh': 'Khoa/Ngành',
                     'Lop': 'Lớp', 'Truong': 'Trường', 'TenTruongNeuKhac': 'Trường (nếu khác)', 'DiaChiSinh': 'Địa chỉ hiện tại',
                     'DiaChiTru': 'Địa chỉ thường trú', 'DienThoai': 'Điện thoại', 'Email': 'Email',
-                    'NhaO': 'Nhà ở', 'DiLai': 'Đi lại', 'TienAn': 'Tiền ăn', 'TienHoc': 'Tiền học chính khoá',
-                    'TienHocThem': 'Tiền học thêm', 'VuiChoi': 'Vui chơi, giải trí', 'CacKhoanKhac': 'Các khoản khác',
+                    'NhaO': 'Nhà ở', 'DiLai': 'Đi lại', 'TienAn': 'Tiền ăn', 'TienHoc': 'Tiền học chính khoá/kỳ',
+                    'TienHocThem': 'Tiền học thêm/kỳ', 'VuiChoi': 'Vui chơi, giải trí', 'CacKhoanKhac': 'Các khoản khác',
                     'ThuNhapGiaDinh': 'Thu nhập gia đình', 'ThuNhapHocBong': 'Học bổng',
                     'ThuNhapTienVay': 'Tiền vay ngân hàng', 'ThuNhapLamThem': 'Thu nhập làm thêm',
                     'ThuNhapKhac': 'Thu nhập khác',
