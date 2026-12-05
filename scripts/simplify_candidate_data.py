@@ -135,8 +135,8 @@ def simplify(record, semester):
     new_record[5] = record[7].replace(',', ';')
     new_record[6] = SCHOOL_CODE_ALL.get(record[8], 'UNK')
     new_record[7] = city(record[11], record[12])
-    new_record[8] = record[16]
-    new_record[9] = record[17]
+    new_record[8] = record[18]  # phone (2026: +2 columns for the dorm questions)
+    new_record[9] = record[19]  # email
     # last column is for result
     return new_record
 
@@ -152,13 +152,13 @@ if __name__ == '__main__':
     if (len(sys.argv) <3):
         for i in range(1, len(data)):
         # do not add if there is no motivation letter
-            if (data[i][89].strip() == "" and data[i][90].strip() == ""):
+            if (data[i][92].strip() == "" and data[i][93].strip() == ""):
                 res = simplify(data[i], semester)
                 newdata.append(res)
     else:
         for i in range(1, len(data)):
-        # do not add if there is no motivation letter
-            if not (data[i][89].strip() == "" and data[i][90].strip() == ""):
+        # do not add if there is no motivation letter (col 92: typed letter, col 93: uploaded letter)
+            if not (data[i][92].strip() == "" and data[i][93].strip() == ""):
                 res = simplify(data[i], semester)
                 newdata.append(res)   
     newdata = sorted(newdata, key=get_key_to_compare)
