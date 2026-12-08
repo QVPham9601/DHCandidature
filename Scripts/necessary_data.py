@@ -133,7 +133,7 @@ def transform_csv_to_list(filename):
     return data
 
 def add_header():
-    header = [ "Mã sinh viên", "Họ và Tên","Giới tính","Ngày sinh", "Sinh viên năm thứ", "Lớp", "Trường", "Địa chỉ", "Số điện thoại", "Email", 
+    header = [ "Mã số", "Họ và Tên","Giới tính","Ngày sinh", "Sinh viên năm thứ", "Lớp", "Trường", "Địa chỉ", "Số điện thoại", "Email", 
               "Họ tên bố - Tuổi - Nghề nghiệp", "Họ tên mẹ - Tuổi - Nghề nghiệp", "Thành viên 1 - Mối quan hệ - Tuổi - Nghề nghiệp", 
               "Thành viên 2 - Mối quan hệ - Tuổi - Nghề nghiệp", "Thành viên 3 - Mối quan hệ - Tuổi - Nghề nghiệp", 
               "Thành viên 4 - Mối quan hệ - Tuổi - Nghề nghiệp", "Thành viên 5 - Mối quan hệ - Tuổi - Nghề nghiệp",
@@ -158,30 +158,30 @@ def simplify(record, semester):
     new_record[5] = record[7].replace(',', ';')
     new_record[6] = SCHOOL_CODE_ALL.get(record[8], 'UNK')                       #school
     new_record[7] = city(record[11], record[12])                                #address
-    new_record[8] = record[16]                                                  #phone
-    new_record[9] = record[17]                                                 #email
-    new_record[10] = father_mother_string(record[18], record[19], record[20])   #bố
-    new_record[11] = father_mother_string(record[21], record[22], record[23])   #mẹ
-    new_record[12] = replace_comma(record[24])                                  #người thân 1
-    new_record[13] = replace_comma(record[25])                                  #người thân 2
-    new_record[14] = replace_comma(record[26])                                  #người thân 3
-    new_record[15] = replace_comma(record[27])                                  #người thân 4
-    new_record[16] = replace_comma(record[28])                                  #người thân 5
-    new_record[17] = replace_comma(record[29])                                  #người thân 6
-    new_record[18] = replace_comma(record[30])                                  #người thân 7
-    new_record[19] = replace_comma(record[31])                                  #người thân 8
-    new_record[20] = replace_comma(record[32])                                  #người thân 9
-    new_record[21] = replace_comma(record[55])                                  #hỗ trợ 1
-    new_record[22] = replace_comma(record[56])                                  #hỗ trợ 2
-    new_record[23] = replace_comma(record[57])                                  #hỗ trợ 3
-    new_record[24] = replace_comma(record[58])                                  #hỗ trợ 4
-    new_record[25] = replace_comma(record[59])                                  #hỗ trợ 5
-    new_record[26] = record[67]                                                 #tiền học
-    new_record[27] = record[63]                                                 #tiền ở
-    new_record[28] = record[65]                                                 #tiền ăn
-    new_record[29] = record[71]                                                 #thu nhập gia đình
-    new_record[30] = record[72]                                                 #tiền gia đình chu cấp
-    new_record[31] = record[75]                                                 #tiền làm thêm
+    new_record[8] = record[18]                                                  #phone
+    new_record[9] = record[19]                                                 #email
+    new_record[10] = father_mother_string(record[20], record[21], record[22])   #bố
+    new_record[11] = father_mother_string(record[23], record[24], record[25])   #mẹ
+    new_record[12] = replace_comma(record[26])                                  #người thân 1
+    new_record[13] = replace_comma(record[27])                                  #người thân 2
+    new_record[14] = replace_comma(record[28])                                  #người thân 3
+    new_record[15] = replace_comma(record[29])                                  #người thân 4
+    new_record[16] = replace_comma(record[30])                                  #người thân 5
+    new_record[17] = replace_comma(record[31])                                  #người thân 6
+    new_record[18] = replace_comma(record[32])                                  #người thân 7
+    new_record[19] = replace_comma(record[33])                                  #người thân 8
+    new_record[20] = replace_comma(record[34])                                  #người thân 9
+    new_record[21] = replace_comma(record[57])                                  #hỗ trợ 1
+    new_record[22] = replace_comma(record[58])                                  #hỗ trợ 2
+    new_record[23] = replace_comma(record[59])                                  #hỗ trợ 3
+    new_record[24] = replace_comma(record[60])                                  #hỗ trợ 4
+    new_record[25] = replace_comma(record[61])                                  #hỗ trợ 5
+    new_record[26] = record[70]                                                 #tiền học
+    new_record[27] = record[66]                                                 #tiền ở
+    new_record[28] = record[68]                                                 #tiền ăn
+    new_record[29] = record[74]                                                 #thu nhập gia đình
+    new_record[30] = record[75]                                                 #tiền gia đình chu cấp
+    new_record[31] = record[78]                                                 #tiền làm thêm
     # last column is for result
     return new_record
 
@@ -197,13 +197,13 @@ if __name__ == '__main__':
     if (len(sys.argv) <3):
         for i in range(1, len(data)):
         # do not add if there is no motivation letter
-            if (data[i][89].strip() == "" and data[i][90].strip() == ""):
+            if (data[i][92].strip() == "" and data[i][93].strip() == ""):
                 res = simplify(data[i], semester)
                 newdata.append(res)
     else:
         for i in range(1, len(data)):
         # do not add if there is no motivation letter
-            if not (data[i][89].strip() == "" and data[i][90].strip() == ""):
+            if not (data[i][92].strip() == "" and data[i][93].strip() == ""):
                 res = simplify(data[i], semester)
                 newdata.append(res)   
     newdata = sorted(newdata, key=get_key_to_compare)

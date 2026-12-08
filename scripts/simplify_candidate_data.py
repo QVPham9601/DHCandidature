@@ -162,6 +162,9 @@ if __name__ == '__main__':
                 res = simplify(data[i], semester)
                 newdata.append(res)   
     newdata = sorted(newdata, key=get_key_to_compare)
+    # header row; the last (empty) column is for the result
+    header = ['Mã số', 'Họ và Tên', 'Giới tính', 'Ngày sinh', 'Năm thứ', 'Lớp', 'Trường', 'Địa chỉ', 'Tel', 'Email', '']
+    newdata = [header] + newdata
     with open(sys.argv[1][:-4] + '_Simplified.csv', 'w', encoding='utf-8') as fo:
         for i in range(len(newdata)):
             fo.write(newdata[i][0])
